@@ -14,7 +14,8 @@ Coding standards, architecture rules, and agent workflow.
   6. **Zero allocations in animation and export loops.** Pre-allocate buffers and typed arrays outside `requestAnimationFrame` callbacks and `exporter.js` frame capture loops. Never allocate closures or objects inside render ticks.
   7. **IIFE isolation.** Wrap page and renderer logic in an IIFE to keep module state private and avoid polluting `window` outside explicit global hooks.
   8. **Minimal DOM writes.** Update toolbar, spinner, and status readouts through `window.__viewerCallbacks` using `textContent` and `classList`. Never set inline visual styles from canvas controllers.
-- **Measure twice, cut once.** Prefer small, deliberate changes over broad refactors. Before writing new logic, search the codebase for an existing helper that already does the job. Prefer intuitive shared helpers over inlining repeated lines of code for identical operations. If a change duplicates logic across callsites, extract it into a shared helper instead.
+- **Measure twice, cut once.** Read the surrounding code, verify assumptions, and trace downstream impact before editing so changes land cleanly on the first pass. Prefer small, deliberate changes over broad refactors.
+- **Reuse existing helpers.** Before writing new logic, search the codebase for an existing helper that already does the job. Prefer intuitive shared helpers over inlining repeated lines of code for identical operations. If a change duplicates logic across callsites, extract it into a shared helper instead.
 - **Work in logical slices.** Prioritize small, precise code changes rather than big blocks to prevent tooling and scope failures, especially during large refactors. Be surgical!
 - **YAGNI.** Do not add abstractions, features, or complexity without a clear need.
 
@@ -26,14 +27,11 @@ Coding standards, architecture rules, and agent workflow.
 - When running playwright tests, execute them from the `playwright/` directory. Verify that behavior and layout match across all three browser projects (chromium, firefox, webkit) defined in `playwright.config.js`.
 - For writing work, read `.agents/skills/unslop/SKILL.md` and follow it even if the harness does not auto-load always-active skills. This applies to docs, prompts, comments, and user-facing copy.
 - For changes touching shared code, configs, or interfaces, read `.agents/skills/blast-radius/SKILL.md` to trace downstream consumers and prove safety with code.
-- Verify using `.agents/skills/verify-implementation/SKILL.md` when finishing a slice or when asked to "verify".
-- Validate using `.agents/skills/validate-changes/SKILL.md` when explicitly asked to "validate" code. Do not confuse "verify" (tests and docs) with "validate" (architecture review).
 
 ### Guardrails
 - **No automated git commits.** Never execute git commit commands or automate commits unless explicitly instructed. The user handles all commits manually or through the commit pipeline.
 - **Downstream safety.** When modifying core cross-cutting surfaces (shared PIXI app bootstrap, model configs, asset cache interception, or library compatibility stubs), stop and prove you have not broken downstream consumers. Do not rely on speculation or writeups. Run targeted playwright checks and confirm nothing broke.
 - **Targeted testing via playwright.** Run only the relevant spec file, not the full suite. When no spec covers the changed surface, do not run playwright. Reserve full suite runs for final slice verification.
-- **Validate before presenting.** Every implementation plan, report, analysis, and roadmap must be compared against `.agents/skills/validate-changes/SKILL.md` rules before presenting it to the user. This applies to agent messages, artifacts, and any document written under `.agents/`. The message, artifact, or document must state at the top that this validation comparison was performed.
 - **Agent-facing plans.** For any implementation plan written under `.agents/`, treat it as a continuation doc that a cold agent on a different harness can pick up from a dirty tree without a handoff. Use ordered checklists with file:line references, accept criteria per item, and `[x]`/`[ ]`/`[~]` state. Lock definitions and deviation rules at the top so the plan does not drift across sessions.
 - **No test harness creation during implementation.** Do not create new test suites or test harnesses while implementation work is in progress. Manual runtime tests carry higher value because test harnesses written against incomplete code are fragile and waste implementation time. Edit existing tests only when a code change breaks them (blast radius). Using playwright to debug the implementation work that is currently being done is allowed.
 - **No premature finalization.** Never declare work done, implemented, or complete until the user explicitly says so. Do not write completion summaries or treat a slice as finished on your own.
