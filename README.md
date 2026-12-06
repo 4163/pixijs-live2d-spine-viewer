@@ -2,7 +2,7 @@
 
 ## Live demo
 > PixiJS Live2D & Spine Viewer
-> https://x4163.netlify.app/pixi
+> https://hanekawa.meowed-at.me/pixi
 
 ## Overview
 A standalone WebGL renderer built on PixiJS that displays Live2D (Cubism 2 and 3) and Spine 2.x skeletal animations.
