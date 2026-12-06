@@ -25,7 +25,6 @@ Avoid dynamic evaluations and allocations in hot paths. Cache aggressively. The 
 - Read every rule and referenced skill(s) before proceeding with the session, then confirm adherence.
 - Apply `.agents/skills/unslop/SKILL.md` to all writing: docs, prompts, comments, and user-facing copy.
 - For documentation edits, write current state only: no change history, migration logs, or "we now..." commentary. Replace stale lines instead of appending clarifications. Trim, split, merge, or reshape sections when text grows dense.
-- For changes touching shared code, configs, or interfaces, read `.agents/skills/blast-radius/SKILL.md` to trace downstream consumers and prove safety with code.
 
 ### Guardrails
 - **No automated git commits.** Never execute git commit commands or automate commits unless explicitly instructed. The user handles all commits manually or through the commit pipeline.
