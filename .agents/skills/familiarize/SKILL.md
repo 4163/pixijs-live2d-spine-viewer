@@ -45,3 +45,7 @@ Everyday orientation. Rules plus layout plus who owns what.
 If the harness supports subagents, delegate parts of the Normal tier to run in parallel (directory mapping, manifest reading, subsystem exploration). Have each subagent report a short summary, not raw output.
 
 If the harness does not support subagents, do the work yourself. Never use any pseudo subagents skill as a substitute.
+
+## Session title
+
+If the harness supports session renaming, replace the familiarization title on the first real task and periodically update it as tasks finish or scope shifts. Keep at most the latest two tasks or scopes (`<previous> -> <current>`).
