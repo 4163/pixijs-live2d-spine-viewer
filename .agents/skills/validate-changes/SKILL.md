@@ -27,7 +27,7 @@ Use the highest available backend so the same consensus protocol runs across env
 
 ## Model pool and tier baseline
 
-When `swarm` is available, run `swarm{action:"models", all:true}` and restrict all spawned workers strictly to the Neon family (`High`, `Medium`, `Low`). Never spawn Hydrogen agents. Outside Antigravity, map `High`, `Medium`, and `Low` to the equivalent reasoning tiers of the active primary model family and ask the user to confirm the mapped pool before spawning workers. The coordinator stays on the model the user started the session with.
+When `swarm` is available, run `swarm{action:"models", all:true}` and restrict all spawned workers strictly to the Neon family (`High`, `Medium`, `Low`). Outside Antigravity, map `High`, `Medium`, and `Low` to the equivalent reasoning tiers of the active primary model family and ask the user to confirm the mapped pool before spawning workers. The coordinator stays on the model the user started the session with.
 
 Agents decide exact worker counts and tiers through consensus, guided by this baseline:
 
