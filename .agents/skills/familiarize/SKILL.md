@@ -33,14 +33,14 @@ Read agent guidelines and project documentation only. No codebase exploration.
 - `.agents/skills/unslop/SKILL.md`
 - `README.md` (if present)
 
-Do not read source files, config files, or directory trees.
+Do not read source files, manifests, config files, or directory trees.
 
 ### Skim / surface
 
 Read guidelines (everything in Low) plus a surface-level pass over the codebase. No deep dives.
 
-- Walk the root directory tree and note the layout.
-- Read config and build files (`playwright/package.json` and similar).
-- Skim entry points (`index.html`) and shared configuration, but do not open individual renderer modules or trace stage lifecycle logic.
+- Walk the root directory and one level into code, package, tool, or test directories to map pages, runtime targets, and subsystems. Skip asset, archive, fixture, build, and vendor trees.
+- Read project manifests and build, deploy, or test configs at the root and subproject roots when present. Skip secret, token, and credential files.
+- Skim top-level pages, entry points, shared configuration or scripts, and integration points noted in Low-tier docs. Stop before opening individual feature or upstream modules or standalone app and subproject source files, and do not trace call chains or inline logic.
 
 Do not use subagents.
