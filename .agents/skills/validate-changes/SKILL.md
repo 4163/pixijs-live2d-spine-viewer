@@ -27,7 +27,20 @@ Use the highest available backend so the same consensus protocol runs across env
 
 ## Model pool and tier baseline
 
-When `swarm` is available, run `swarm{action:"models", all:true}` and restrict all spawned workers strictly to the Neon family (`High`, `Medium`, `Low`). Outside Antigravity, map `High`, `Medium`, and `Low` to the equivalent reasoning tiers of the active primary model family and ask the user to confirm the mapped pool before spawning workers. The coordinator stays on the model the user started the session with.
+Keep the coordinator on the session model. In Antigravity `swarm`, use only Neon workers from `swarm{action:"models", all:true}`. For GPT sessions without `swarm`, choose an available model and reasoning effort from the table. For other families, map the tiers to the active model's reasoning efforts. Outside Antigravity, confirm the pool with the user before spawning workers.
+
+| Worker model | High intel | Medium intel | Low intel |
+| :--- | ---: | ---: | ---: |
+| Gemini 4 Neon | 60 | 55 | 44 |
+| GPT 6.3 Astra (`gpt-6.3-astra`) | 61 | - | - |
+| GPT 6.2 Sol (`gpt-6.2-sol`) | 55 | - | - |
+| GPT 6.1 Sol (`gpt-6.1-sol`) | 50 | - | - |
+
+A dash excludes that pairing. Set reasoning effort to `high` for every GPT worker. Agents select models through allocation consensus using the listed intel scores and task requirements.
+
+When parallel reviewers or planners have overlapping responsibilities, prefer distinct models that meet the role requirements.
+
+**Findings value order precedence.** When GPT findings have equally strong evidence, apply `Astra 6.3 > 6.1 Sol > 6.2 Sol` regardless of intel score. Verify every finding. Consensus and substantiated `[Block]` votes still apply.
 
 Agents decide exact worker counts and tiers through consensus, guided by this baseline:
 
@@ -56,7 +69,7 @@ Consensus means agreement among all assigned reviewers in a group:
 
 2. **Charter and allocation consensus.** Bootstrap 2 `Medium` workers (`val-1`, `val-2`) with the diff summary, `.agents/AGENTS.md`, and the tier baseline. In one consensus pass, they unanimously agree on:
    - **Review topology.** Complementary lenses across the full diff for focused changes, or disjoint file and module splits with a mandatory cross-split seam check for large or multi-layer diffs.
-   - **Roster and tiers.** Exact reviewer count and `High`, `Medium`, or `Low` tier per role, justified against the diff.
+   - **Roster and tiers.** Agree on the reviewer count and justify each role's model and tier against the diff.
 
    Promote `val-1` and `val-2` directly into the agreed `Medium` reviewer roles instead of spawning duplicate `Medium` workers. Spawn only additional agreed slots, such as a `High` specialist or a `Low` mechanical sweep worker.
 
@@ -81,7 +94,7 @@ Consensus means agreement among all assigned reviewers in a group:
 
 Run Phase B after user approval at Gate 1, or immediately if the user explicitly requested validation and fixing.
 
-6. **Fixer allocation consensus.** Ask the waiting `val-*` reviewers to reach unanimous consensus on the Fixer Plan: number of dedicated `fix-*` workers, disjoint file ownership per worker, and `High`, `Medium`, or `Low` tier per worker against the tier baseline.
+6. **Fixer allocation consensus.** Have the waiting `val-*` reviewers unanimously agree on the Fixer Plan. Specify how many `fix-*` workers to spawn and assign each a model, tier, and disjoint set of files.
 
 7. **Apply approved fixes.** Spawn the agreed disjoint-file `fix-*` workers briefed with their approved finding IDs, exact `file:line`, agreed resolution method, editable files, and off-limits files. Each fixer applies only the agreed changes, runs non-destructive local checks such as typecheck, lint, or targeted tests, and reports its applied changes and check results.
 
