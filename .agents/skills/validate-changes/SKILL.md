@@ -27,27 +27,28 @@ Use the highest available backend so the same consensus protocol runs across env
 
 ## Worker selection
 
-Keep the coordinator on the session model. Agents agree on worker counts and assignments by workflow tier. Outside Antigravity and GPT sessions, choose models and reasoning efforts that match the allocation table's intent for each tier.
+Keep the coordinator on the session model. Agents agree on worker counts and assignments by task tier. Use only the listed Gemini options in Antigravity and the listed GPT options in GPT sessions. Other harnesses should match the table's intent for each tier.
 
-| Worker model | Effort (intel) | Allocation by workflow tier |
+| Worker model | Effort (intel) | Allocation by task tier |
 | :--- | :--- | :--- |
-| Gemini 4 Neon | High (60), Medium (55), Low (44) | Use only Neon in Antigravity. Match effort to the tier. |
-| GPT 6.3 Astra (`gpt-6.3-astra`) | `high` (61) | Any tier by consensus. |
-| GPT 6.1 Sol (`gpt-6.1-sol`) | `high` (50) | Default for `Medium` work. Also covers `Low` mechanical tasks. |
-| GPT 6.2 Sol (`gpt-6.2-sol`) | `high` (55) | Reserve for `High` work, especially edge cases at module boundaries. Always pair with Astra 6.3 or Sol 6.1 on the same scope. |
+| Gemini 4 Neon | `High` (60), `Medium` (55) | Default to `High` for `Precision` and `Medium` for `Standard` and `Mechanical`. |
+| Gemini 4 Carbon | `High` (60) | Reserve for `Precision` work, especially edge cases at module boundaries. Always pair with Neon on the same scope. |
+| GPT 6.3 Astra (`gpt-6.3-astra`) | `high` (61) | Default for `Precision`. |
+| GPT 6.1 Sol (`gpt-6.1-sol`) | `high` (50) | Default for `Standard` work. Also covers `Mechanical` tasks. |
+| GPT 6.2 Sol (`gpt-6.2-sol`) | `high` (55) | Reserve for `Precision` work, especially edge cases at module boundaries. Always pair with Astra 6.3 or Sol 6.1 on the same scope. |
 
-### GPT workers
+### Worker pairing and findings
 
-Use only the listed GPT models at `high` effort, even for `Medium` and `Low` tasks. Prefer distinct models when reviewers or planners share a scope. Weigh equally supported findings in the order `Astra 6.3 > Sol 6.1 > Sol 6.2`.
+Prefer distinct models when reviewers or planners share a scope. Use `high` effort for GPT workers across all task tiers. Weigh equally supported GPT findings in the order `Astra 6.3 > Sol 6.1 > Sol 6.2`.
 
-Sol 6.2 has the habit of flagging edge cases that no current caller reaches. Before the consensus vote, the paired Astra 6.3 or Sol 6.1 reviewer must independently trace each Sol 6.2 finding and answer one question. **What would this fix improve today?** Cite a reachable failure, a contract or rule violation, or a concrete maintenance cost. Drop the proposal under YAGNI if it only serves a hypothetical future use.
+Carbon and Sol 6.2 have a habit of flagging edge cases that no current caller reaches. Before the consensus vote, the paired reviewer must independently trace each finding from either model and answer one question. **What would this fix improve today?** Cite a reachable failure, a contract or rule violation, or a concrete maintenance cost. Drop the proposal under YAGNI if it only serves a hypothetical future use.
 
-### Tier baseline
+### Task tiers
 
-- **`Medium` as default workhorse.** Use `Medium` for initial planning, standard `.agents/AGENTS.md`, contract, and blast-radius reviews, routine logic or boundary `fix-*` workers executing clear consensus specs, and standard post-fix verification.
-- **`High` for targeted precision.** Reserve `High` for high-risk or ambiguous code paths such as concurrency and async lifecycles, streaming, memory, or backpressure paths, storage, quota, or transaction invariants, subtle cross-layer seams, multi-pass refactors, or complex `fix-*` patches where a small mistake breaks contracts. Never blanket-assign `High`. Consensus allocation must cite the specific touched files or invariants justifying the extra cost.
-- **`Low` for bounded mechanical work.** Use `Low` only for deterministic, low-ambiguity work such as wide grep sweeps for unused imports, dead variables, or stale references, or `fix-*` workers applying purely mechanical `[Nit]` cleanups with an exact agreed diff. Never assign `Low` solo to architecture judgment, control-flow or state audits, or non-trivial logic fixes.
-- **Minimum reasoning floor.** Every `[Blocking]` finding and every post-fix sign-off on a `[Blocking]` fix must include verification from at least a `Medium` or `High` reviewer.
+- **`Standard`.** Default for planning, compliance and contract reviews, blast-radius checks, routine fixes with an agreed spec, and post-fix verification.
+- **`Precision`.** Reserve for high-risk or ambiguous code paths such as concurrency and async lifecycles, streaming, memory, or backpressure paths, storage, quota, or transaction invariants, subtle cross-layer seams, multi-pass refactors, or complex `fix-*` patches where a small mistake breaks contracts. Never blanket-assign `Precision`. Consensus allocation must cite the specific touched files or invariants justifying the extra cost.
+- **`Mechanical`.** Use only for deterministic, low-ambiguity work such as wide grep sweeps for unused imports, dead variables, or stale references, or `fix-*` workers applying purely mechanical `[Nit]` cleanups with an exact agreed diff. Never assign a `Mechanical` worker alone to architecture judgment, control-flow or state audits, or non-trivial logic fixes.
+- **Minimum reasoning floor.** Every `[Blocking]` finding and every post-fix sign-off on a `[Blocking]` fix must include verification by at least one reviewer using `Medium` or higher reasoning effort.
 
 ## Unanimous consensus protocol
 
@@ -67,11 +68,11 @@ Consensus means agreement among all assigned reviewers in a group:
    - **Branch or commit range.** Run `git diff <range>` or `git diff <base>..HEAD`.
    - **Working tree.** Run `git diff` or `git diff --cached`.
 
-2. **Charter and allocation consensus.** Bootstrap 2 `Medium` workers (`val-1`, `val-2`) with the diff summary, `.agents/AGENTS.md`, and the tier baseline. In one consensus pass, they unanimously agree on:
+2. **Charter and allocation consensus.** Bootstrap 2 `Standard` workers (`val-1`, `val-2`) with the diff summary, `.agents/AGENTS.md`, and the task tier definitions. In one consensus pass, they unanimously agree on:
    - **Review topology.** Complementary lenses across the full diff for focused changes, or disjoint file and module splits with a mandatory cross-split seam check for large or multi-layer diffs.
    - **Roster and tiers.** Agree on the reviewer count and justify each role's model and tier against the diff.
 
-   Promote `val-1` and `val-2` directly into the agreed `Medium` reviewer roles instead of spawning duplicate `Medium` workers. Spawn only additional agreed slots, such as a `High` specialist or a `Low` mechanical sweep worker.
+   Reuse `val-1` and `val-2` as `Standard` reviewers. Spawn only the additional workers agreed on, such as a `Precision` specialist or a `Mechanical` reviewer for a grep sweep.
 
 3. **Independent pass.** Each `val-*` reviewer reads `.agents/AGENTS.md` and inspects the diff and surrounding code independently before reading peer conclusions. Audit four dimensions:
    - **`.agents/AGENTS.md` compliance.** Cross-reference every rule, invariant, ownership boundary, and performance directive defined in `.agents/AGENTS.md` against the diff.
@@ -98,7 +99,7 @@ Run Phase B after user approval at Gate 1, or immediately if the user explicitly
 
 7. **Apply approved fixes.** Spawn the agreed disjoint-file `fix-*` workers briefed with their approved finding IDs, exact `file:line`, agreed resolution method, editable files, and off-limits files. Each fixer applies only the agreed changes, runs non-destructive local checks such as typecheck, lint, or targeted tests, and reports its applied changes and check results.
 
-8. **Post-fix verification consensus.** Wake the waiting `val-*` reviewers with the post-fix `git diff` and check results. Reviewers verify against live code that every targeted finding is resolved and no new `.agents/AGENTS.md` violations or regressions were introduced, then cast unanimous `[Agree]` or `[Block]` with proof while preserving the `Medium` floor on `[Blocking]` fixes. Any substantiated `[Block]` returns to the waiting fixer that wrote the patch for an in-place fix and another verification pass until unanimous sign-off.
+8. **Post-fix verification consensus.** Wake the waiting `val-*` reviewers with the post-fix `git diff` and check results. Reviewers verify against live code that every targeted finding is resolved and no new `.agents/AGENTS.md` violations or regressions were introduced, then cast unanimous `[Agree]` or `[Block]` with proof while preserving the minimum reasoning floor on `[Blocking]` fixes. Any substantiated `[Block]` returns to the waiting fixer that wrote the patch for an in-place fix and another verification pass until unanimous sign-off.
 
 9. **Synthesize the Phase B report.** Leave all `val-*` and `fix-*` workers `waiting` and output the `Remediation report` below.
 
