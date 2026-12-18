@@ -31,15 +31,16 @@ Keep the coordinator on the session model. Agents agree on worker counts and ass
 
 | Worker model | Effort (intel) | Allocation by task tier |
 | :--- | :--- | :--- |
-| Gemini 4 Neon | `High` (60), `Medium` (55) | Default to `High` for `Precision` and `Medium` for `Standard` and `Mechanical`. |
-| Gemini 4 Carbon | `High` (60) | Reserve for `Precision` work, especially edge cases at module boundaries. Always pair with Neon on the same scope. |
-| GPT 6.3 Astra (`gpt-6.3-astra`) | `high` (61) | Default for `Precision`. |
-| GPT 6.1 Sol (`gpt-6.1-sol`) | `high` (50) | Default for `Standard` work. Also covers `Mechanical` tasks. |
-| GPT 6.2 Sol (`gpt-6.2-sol`) | `high` (55) | Reserve for `Precision` work, especially edge cases at module boundaries. Always pair with Astra 6.3 or Sol 6.1 on the same scope. |
+| Gemini 4 Neon | `High` (57) | Default for `Precision`. |
+| Gemini Helium | `High` (50) | Default for `Standard` work. Also covers `Mechanical` tasks. |
+| Gemini 4 Carbon | `High` (55) | Reserve for `Precision` work, especially edge cases at module boundaries. Always pair with Neon on the same scope. |
+| GPT 6.3 Astra (`gpt-6.3-astra`) | `high` (58) | Default for `Precision`. |
+| GPT 6.1 Sol (`gpt-6.1-sol`) | `high` (~46, estimated median*) | Default for `Standard` work. Also covers `Mechanical` tasks. |
+| GPT 6.2 Sol (`gpt-6.2-sol`) | `high` (51) | Reserve for `Precision` work, especially edge cases at module boundaries. Always pair with Astra 6.3 or Sol 6.1 on the same scope. |
 
 ### Worker pairing and findings
 
-Prefer distinct models when reviewers or planners share a scope. Use `high` effort for GPT workers across all task tiers. Weigh equally supported GPT findings in the order `Astra 6.3 > Sol 6.1 > Sol 6.2`.
+Prefer distinct models when reviewers or planners share a scope. Use `High` effort for Gemini and `high` for GPT across all task tiers. For equally supported findings, use `Neon > Carbon` for Gemini and `Astra 6.3 > Sol 6.1 > Sol 6.2` for GPT. Helium is unranked.
 
 Carbon and Sol 6.2 have a habit of flagging edge cases that no current caller reaches. Before the consensus vote, the paired reviewer must independently trace each finding from either model and answer one question. **What would this fix improve today?** Cite a reachable failure, a contract or rule violation, or a concrete maintenance cost. Drop the proposal under YAGNI if it only serves a hypothetical future use.
 
@@ -48,7 +49,7 @@ Carbon and Sol 6.2 have a habit of flagging edge cases that no current caller re
 - **`Standard`.** Default for planning, compliance and contract reviews, blast-radius checks, routine fixes with an agreed spec, and post-fix verification.
 - **`Precision`.** Reserve for high-risk or ambiguous code paths such as concurrency and async lifecycles, streaming, memory, or backpressure paths, storage, quota, or transaction invariants, subtle cross-layer seams, multi-pass refactors, or complex `fix-*` patches where a small mistake breaks contracts. Never blanket-assign `Precision`. Consensus allocation must cite the specific touched files or invariants justifying the extra cost.
 - **`Mechanical`.** Use only for deterministic, low-ambiguity work such as wide grep sweeps for unused imports, dead variables, or stale references, or `fix-*` workers applying purely mechanical `[Nit]` cleanups with an exact agreed diff. Never assign a `Mechanical` worker alone to architecture judgment, control-flow or state audits, or non-trivial logic fixes.
-- **Minimum reasoning floor.** Every `[Blocking]` finding and every post-fix sign-off on a `[Blocking]` fix must include verification by at least one reviewer using `Medium` or higher reasoning effort.
+- **Minimum verification tier.** Each `[Blocking]` finding and its post-fix sign-off require at least one `Standard` or `Precision` reviewer.
 
 ## Unanimous consensus protocol
 
@@ -99,7 +100,7 @@ Run Phase B after user approval at Gate 1, or immediately if the user explicitly
 
 7. **Apply approved fixes.** Spawn the agreed disjoint-file `fix-*` workers briefed with their approved finding IDs, exact `file:line`, agreed resolution method, editable files, and off-limits files. Each fixer applies only the agreed changes, runs non-destructive local checks such as typecheck, lint, or targeted tests, and reports its applied changes and check results.
 
-8. **Post-fix verification consensus.** Wake the waiting `val-*` reviewers with the post-fix `git diff` and check results. Reviewers verify against live code that every targeted finding is resolved and no new `.agents/AGENTS.md` violations or regressions were introduced, then cast unanimous `[Agree]` or `[Block]` with proof while preserving the minimum reasoning floor on `[Blocking]` fixes. Any substantiated `[Block]` returns to the waiting fixer that wrote the patch for an in-place fix and another verification pass until unanimous sign-off.
+8. **Post-fix verification consensus.** Wake the waiting `val-*` reviewers with the post-fix `git diff` and check results. Reviewers verify against live code that every targeted finding is resolved and no new `.agents/AGENTS.md` violations or regressions were introduced, then cast unanimous `[Agree]` or `[Block]` with proof while preserving the minimum verification tier for `[Blocking]` fixes. Any substantiated `[Block]` returns to the waiting fixer that wrote the patch for an in-place fix and another verification pass until unanimous sign-off.
 
 9. **Synthesize the Phase B report.** Leave all `val-*` and `fix-*` workers `waiting` and output the `Remediation report` below.
 
